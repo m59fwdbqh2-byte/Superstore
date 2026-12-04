@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Superstore Analytics | Dashboard Ejecutivo & Documentación</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js para visualizaciones interactivas -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Phosphor Icons para iconografía ejecutiva limpia -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        corp: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#1d4ed8',
+                            700: '#1e40af',
+                            800: '#1e3a8a',
+                            900: '#0f172a',
+                        },
+                        pbi: {
+                            yellow: '#f2c811',
+                            dark: '#111827',
+                            slate: '#1e293b'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #f1f5f9;
+            color: #0f172a;
+            overflow-x: hidden;
+        }
+        /* Scrollbar sutil */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .tab-active {
+            border-bottom: 3px solid #1d4ed8;
+            color: #1d4ed8;
+            font-weight: 600;
+            background-color: #eff6ff;
+        }
+        .card-shadow {
+            box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.06), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
+        }
+        .card-shadow:hover {
+            box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.05);
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 290px;
+        }
+        @media (max-width: 640px) {
+            .chart-container {
+                height: 240px;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+    <!-- Notificación Toast (Reemplazo seguro para alert) -->
+    <div id="toast-notification" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 border border-slate-700">
+            <i class="ph-fill ph-check-circle text-emerald-400 text-xl"></i>
+            <span id="toast-message" class="text-sm font-medium">Acción completada</span>
+        </div>
+    </div>
+
+    <!-- Barra Superior Ejecutiva -->
+    <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3.5 gap-3">
+                <!-- Logo y Título -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center shadow-inner border border-blue-400/30">
+                            <i class="ph-bold ph-chart-polar text-white text-xl"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">Superstore Analytics</h1>
+                                <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                                    Power BI Suite
+                                </span>
+                            </div>
+                            <p class="text-xs text-slate-400">Dashboard Ejecutivo &amp; Documentación Técnica (`Superstore_Entrega_Simple.zip`)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Metadatos del Paquete / Estado -->
+                <div class="flex items-center gap-3 text-xs text-slate-300 bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700/70 self-start md:self-auto">
+                    <span class="flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        Modelo Activo: <strong class="text-white">Superstore_BI_v2.pbix</strong>
+                    </span>
+                    <span class="text-slate-600">|</span>
+                    <span class="font-mono text-slate-400">9.10 MB (4 archivos)</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Barra de Navegación por Pestañas -->
+        <nav class="bg-white text-slate-600 border-b border-slate-200 shadow-sm overflow-x-auto">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex space-x-1 sm:space-x-2 min-w-max" role="tablist">
+                    <button onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="tab-active flex items-center gap-2 px-4 py-3 text-sm transition-colors rounded-t-lg focus:outline-none">
+                        <i class="ph-bold ph-squares-four text-lg"></i>
+                        <span>Dashboard Interactivo</span>
+                    </button>
+                    <button onclick="switchTab('dax')" id="tab-btn-dax" class="flex items-center gap-2 px-4 py-3 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors rounded-t-lg focus:outline-none">
+                        <i class="ph-bold ph-function text-lg"></i>
+                        <span>Medidas DAX &amp; Modelo</span>
+                    </button>
+                    <button onclick="switchTab('estadistica')" id="tab-btn-estadistica" class="flex items-center gap-2 px-4 py-3 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors rounded-t-lg focus:outline-none">
+                        <i class="ph-bold ph-chart-scatter text-lg"></i>
+                        <span>Análisis Estadístico</span>
+                    </button>
+                    <button onclick="switchTab('readme')" id="tab-btn-readme" class="flex items-center gap-2 px-4 py-3 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors rounded-t-lg focus:outline-none">
+                        <i class="ph-bold ph-folder-open text-lg"></i>
+                        <span>Acerca del Proyecto (README)</span>
+                    </button>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Contenedor Principal -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ===================================================================== -->
+        <!-- PESTAÑA 1: DASHBOARD INTERACTIVO                                      -->
+        <!-- ===================================================================== -->
+        <section id="view-dashboard" class="space-y-6">
+            
+            <!-- Panel de Segmentadores (Slicers estilo Power BI) -->
+            <div class="bg-white rounded-xl p-4 card-shadow border border-slate-200/80">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div class="flex items-center gap-2 text-slate-700">
+                        <div class="p-2 bg-blue-50 text-blue-700 rounded-lg">
+                            <i class="ph-bold ph-funnel text-lg"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-sm font-bold text-slate-800">Segmentadores de Datos (Slicers)</h2>
+                            <p class="text-xs text-slate-500">Filtra dinámicamente todos los indicadores y visuales</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 flex-grow lg:max-w-3xl">
+                        <!-- Filtro Región -->
+                        <div>
+                            <label for="filter-region" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Región</label>
+                            <select id="filter-region" onchange="updateDashboard()" class="w-full bg-slate-50 border border-slate-300 text-slate-800 text-sm rounded-lg focus:ring-blue-600 focus:border-blue-600 block p-2 font-medium">
+                                <option value="ALL">Todas las Regiones</option>
+                                <option value="Oeste">Oeste (West)</option>
+                                <option value="Este">Este (East)</option>
+                                <option value="Centro">Centro (Central)</option>
+                                <option value="Sur">Sur (South)</option>
+                            </select>
+                        </div>
+
+                        <!-- Filtro Categoría -->
+                        <div>
+                            <label for="filter-category" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Categoría</label>
+                            <select id="filter-category" onchange="updateDashboard()" class="w-full bg-slate-50 border border-slate-300 text-slate-800 text-sm rounded-lg focus:ring-blue-600 focus:border-blue-600 block p-2 font-medium">
+                                <option value="ALL">Todas las Categorías</option>
+                                <option value="Tecnología">Tecnología</option>
+                                <option value="Mobiliario">Mobiliario</option>
+                                <option value="Material de Oficina">Material de Oficina</option>
+                            </select>
+                        </div>
+
+                        <!-- Filtro Año -->
+                        <div>
+                            <label for="filter-year" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Año Fiscal</label>
+                            <select id="filter-year" onchange="updateDashboard()" class="w-full bg-slate-50 border border-slate-300 text-slate-800 text-sm rounded-lg focus:ring-blue-600 focus:border-blue-600 block p-2 font-medium">
+                                <option value="ALL">Todos (2023 - 2026)</option>
+                                <option value="2023">2023</option>
+                                <option value="2024">2024</option>
+                                <option value="2025">2025</option>
+                                <option value="2026">2026</option>
+                            </select>
+                        </div>
+
+                        <!-- Botón Reset -->
+                        <div class="flex items-end">
+                            <button onclick="resetFilters()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm py-2 px-3 rounded-lg border border-slate-300 transition-colors flex items-center justify-center gap-1.5">
+                                <i class="ph-bold ph-arrow-counter-clockwise"></i>
+                                <span>Restablecer</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tarjetas KPI Principales -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- KPI 1: Ventas Totales -->
+                <div class="bg-white rounded-xl p-5 card-shadow border border-slate-200/80 border-l-4 border-l-blue-600">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Ventas Totales</span>
+                        <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+                            <i class="ph-bold ph-currency-dollar text-lg"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-baseline justify-between">
+                        <h3 id="kpi-sales" class="text-2xl font-extrabold text-slate-900">$0</h3>
+                    </div>
+                    <div class="mt-3 flex items-center justify-between text-xs">
+                        <span id="kpi-sales-yoy" class="inline-flex items-center gap-1 font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md">
+                            <i class="ph-bold ph-trend-up"></i> +14.2% YoY
+                        </span>
+                        <span id="kpi-sales-sub" class="text-slate-400">Ticket prom: $230</span>
+                    </div>
+                </div>
+
+                <!-- KPI 2: Beneficio Neto -->
+                <div class="bg-white rounded-xl p-5 card-shadow border border-slate-200/80 border-l-4 border-l-emerald-500">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Beneficio Neto</span>
+                        <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                            <i class="ph-bold ph-coins text-lg"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-baseline justify-between">
+                        <h3 id="kpi-profit" class="text-2xl font-extrabold text-slate-900">$0</h3>
+                    </div>
+                    <div class="mt-3 flex items-center justify-between text-xs">
+                        <span id="kpi-profit-yoy" class="inline-flex items-center gap-1 font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md">
+                            <i class="ph-bold ph-trend-up"></i> +11.8% YoY
+                        </span>
+                        <span id="kpi-discount-avg" class="text-slate-400">Desc. med: 15.6%</span>
+                    </div>
+                </div>
+
+                <!-- KPI 3: Margen de Beneficio -->
+                <div class="bg-white rounded-xl p-5 card-shadow border border-slate-200/80 border-l-4 border-l-amber-500">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Margen de Beneficio</span>
+                        <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+                            <i class="ph-bold ph-percent text-lg"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-baseline justify-between">
+                        <h3 id="kpi-margin" class="text-2xl font-extrabold text-slate-900">0.0%</h3>
+                    </div>
+                    <div class="mt-3 flex items-center justify-between text-xs">
+                        <span id="kpi-margin-badge" class="inline-flex items-center gap-1 font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md">
+                            Meta: 12.5%
+                        </span>
+                        <span class="text-slate-400">DIVIDE([Profit],[Sales])</span>
+                    </div>
+                </div>
+
+                <!-- KPI 4: Pedidos & Unidades -->
+                <div class="bg-white rounded-xl p-5 card-shadow border border-slate-200/80 border-l-4 border-l-indigo-500">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Pedidos &amp; Unidades</span>
+                        <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                            <i class="ph-bold ph-package text-lg"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-baseline gap-2">
+                        <h3 id="kpi-orders" class="text-2xl font-extrabold text-slate-900">0</h3>
+                        <span id="kpi-units" class="text-xs font-semibold text-slate-500">(0 uds.)</span>
+                    </div>
+                    <div class="mt-3 flex items-center justify-between text-xs">
+                        <span class="inline-flex items-center gap-1 font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md">
+                            <i class="ph-bold ph-truck"></i> Envío: 3.9 días
+                        </span>
+                        <span id="kpi-records-count" class="text-slate-400">0 líneas</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fila 1 de Gráficos: Evolución Temporal + Subcategorías -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Gráfico Combinado: Evolución Mensual -->
+                <div class="lg:col-span-7 bg-white rounded-xl p-5 card-shadow border border-slate-200/80 flex flex-col">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-800">Evolución Mensual de Ventas y Beneficios</h3>
+                            <p class="text-xs text-slate-500">Estacionalidad comercial (Q4 presenta pico de facturación)</p>
+                        </div>
+                        <div class="flex items-center gap-3 text-xs">
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-blue-600 inline-block"></span> Ventas</span>
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span> Beneficio</span>
+                        </div>
+                    </div>
+                    <div class="chart-container flex-grow">
+                        <canvas id="chart-monthly"></canvas>
+                    </div>
+                </div>
+
+                <!-- Gráfico Horizontal: Ventas y Rentabilidad por Subcategoría -->
+                <div class="lg:col-span-5 bg-white rounded-xl p-5 card-shadow border border-slate-200/80 flex flex-col">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-800">Rentabilidad por Subcategoría</h3>
+                            <p class="text-xs text-slate-500">Identificación de fuga de margen (ej. Mesas / Librerías)</p>
+                        </div>
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 self-start">
+                            Alerta Pérdidas
+                        </span>
+                    </div>
+                    <div class="chart-container flex-grow">
+                        <canvas id="chart-subcategory"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fila 2 de Gráficos: Segmentos (Dona) + Impacto Descuentos (Dispersión/Barras) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Gráfico de Dona: Ventas por Segmento -->
+                <div class="lg:col-span-4 bg-white rounded-xl p-5 card-shadow border border-slate-200/80 flex flex-col">
+                    <div class="mb-4">
+                        <h3 class="text-base font-bold text-slate-800">Distribución por Segmento</h3>
+                        <p class="text-xs text-slate-500">Participación sobre ventas totales</p>
+                    </div>
+                    <div class="chart-container flex-grow flex items-center justify-center">
+                        <canvas id="chart-segment"></canvas>
+                    </div>
+                </div>
+
+                <!-- Gráfico de Barras / Impacto de Descuentos -->
+                <div class="lg:col-span-8 bg-white rounded-xl p-5 card-shadow border border-slate-200/80 flex flex-col">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-800">Impacto de los Descuentos en el Margen de Beneficio</h3>
+                            <p class="text-xs text-slate-500">Correlación negativa ($r = -0.22$): Descuentos &gt; 20% generan pérdidas operativas</p>
+                        </div>
+                        <span class="text-xs font-mono bg-slate-100 text-slate-700 px-2.5 py-1 rounded-md border border-slate-200 self-start">
+                            Umbral Crítico: 20% Desc.
+                        </span>
+                    </div>
+                    <div class="chart-container flex-grow">
+                        <canvas id="chart-discount"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla Interactiva de Detalle de Pedidos / Productos Top -->
+            <div class="bg-white rounded-xl card-shadow border border-slate-200/80 overflow-hidden">
+                <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-800">Detalle de Transacciones y Productos Destacados</h3>
+                        <p class="text-xs text-slate-500">Explora, busca y ordena los registros filtrados del modelo</p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                        <div class="relative">
+                            <i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                            <input type="text" id="table-search" onkeyup="renderTable()" placeholder="Buscar producto, ID o cliente..." class="pl-9 pr-3 py-1.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-blue-600 focus:border-blue-600 w-full sm:w-64">
+                        </div>
+                        <select id="table-sort" onchange="renderTable()" class="text-sm bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-slate-700 font-medium">
+                            <option value="sales-desc">Mayor Venta ($)</option>
+                            <option value="profit-desc">Mayor Beneficio ($)</option>
+                            <option value="profit-asc">Mayor Pérdida ($)</option>
+                            <option value="discount-desc">Mayor Descuento (%)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-500 text-[11px] uppercase tracking-wider border-b border-slate-200">
+                                <th class="py-3 px-4 font-semibold">ID Pedido</th>
+                                <th class="py-3 px-4 font-semibold">Fecha</th>
+                                <th class="py-3 px-4 font-semibold">Región</th>
+                                <th class="py-3 px-4 font-semibold">Categoría / Subcat.</th>
+                                <th class="py-3 px-4 font-semibold">Producto</th>
+                                <th class="py-3 px-4 font-semibold text-right">Ventas</th>
+                                <th class="py-3 px-4 font-semibold text-center">Desc.</th>
+                                <th class="py-3 px-4 font-semibold text-right">Beneficio</th>
+                                <th class="py-3 px-4 font-semibold text-right">Margen</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orders-table-body" class="divide-y divide-slate-100 text-sm">
+                            <!-- Filas generadas dinámicamente por JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+                    <span id="table-showing-info">Mostrando registros filtrados</span>
+                    <span>Dataset: Orders (Superstore)</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- PESTAÑA 2: MEDIDAS DAX & MODELO                                       -->
+        <!-- ===================================================================== -->
+        <section id="view-dax" class="hidden space-y-6">
+            <!-- Encabezado de Sección DAX -->
+            <div class="bg-white rounded-xl p-6 card-shadow border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="px-2.5 py-0.5 text-xs font-semibold rounded-md bg-blue-50 text-blue-700 border border-blue-200">Medidas_DAX.md</span>
+                        <span class="text-xs text-slate-400">Lenguaje Data Analysis Expressions</span>
+                    </div>
+                    <h2 class="text-xl font-bold text-slate-900">Catálogo de Medidas DAX y Modelo Tabular</h2>
+                    <p class="text-sm text-slate-600 mt-1">Fórmulas implementadas en Power BI para el cálculo de métricas base, inteligencia de tiempo, márgenes y alertas de descuento.</p>
+                </div>
+                <div class="bg-slate-900 text-slate-200 px-4 py-3 rounded-xl text-xs font-mono border border-slate-700">
+                    <div class="text-amber-400 font-semibold mb-1">// Esquema Estrella (Star Schema)</div>
+                    <div>Fact_Orders (9,994 filas)</div>
+                    <div class="text-slate-400">├── Dim_Calendar (Mark as Date Table)</div>
+                    <div class="text-slate-400">├── Dim_Products (Cat / Subcat)</div>
+                    <div class="text-slate-400">└── Dim_Geography (Región / Estado)</div>
+                </div>
+            </div>
+
+            <!-- Filtro de Categorías DAX -->
+            <div class="flex flex-wrap gap-2" id="dax-filter-pills">
+                <button onclick="filterDax('ALL')" class="dax-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white shadow-sm transition">Todas las Medidas (12)</button>
+                <button onclick="filterDax('Base')" class="dax-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition">Métricas Base</button>
+                <button onclick="filterDax('Tiempo')" class="dax-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition">Inteligencia de Tiempo</button>
+                <button onclick="filterDax('Margenes')" class="dax-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition">Márgenes y Descuentos</button>
+                <button onclick="filterDax('KPIs')" class="dax-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition">KPIs Condicionales</button>
+            </div>
+
+            <!-- Grid de Tarjetas DAX -->
+            <div id="dax-cards-container" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- Generado dinámicamente por JS -->
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- PESTAÑA 3: ANÁLISIS ESTADÍSTICO                                       -->
+        <!-- ===================================================================== -->
+        <section id="view-estadistica" class="hidden space-y-6">
+            <!-- Banner Superior -->
+            <div class="bg-white rounded-xl p-6 card-shadow border border-slate-200/80">
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="px-2.5 py-0.5 text-xs font-semibold rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">ANALISIS_ESTADISTICO.md</span>
+                    <span class="text-xs text-slate-400">Inferencia, Correlación y Pruebas de Hipótesis</span>
+                </div>
+                <h2 class="text-xl font-bold text-slate-900">Resumen Ejecutivo de Hallazgos Estadísticos</h2>
+                <p class="text-sm text-slate-600 mt-1">Evaluación cuantitativa sobre la distribución de ingresos, asimetría de beneficios, elasticidad por descuento y pruebas ANOVA entre regiones.</p>
+            </div>
+
+            <!-- Tabla de Estadística Descriptiva -->
+            <div class="bg-white rounded-xl p-6 card-shadow border border-slate-200/80">
+                <h3 class="text-base font-bold text-slate-800 mb-1">1. Estadística Descriptiva de Variables Clave</h3>
+                <p class="text-xs text-slate-500 mb-4">Comparación de tendencia central y dispersión ($N = 9,994$ registros transaccionales)</p>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-600 text-xs uppercase border-y border-slate-200">
+                                <th class="py-3 px-4 font-bold">Variable</th>
+                                <th class="py-3 px-4 font-bold text-right">Media ($\mu$)</th>
+                                <th class="py-3 px-4 font-bold text-right">Mediana ($Q_2$)</th>
+                                <th class="py-3 px-4 font-bold text-right">Desv. Estándar ($\sigma$)</th>
+                                <th class="py-3 px-4 font-bold text-right">IQR ($Q_3 - Q_1$)</th>
+                                <th class="py-3 px-4 font-bold">Interpretación de Distribución</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            <tr>
+                                <td class="py-3 px-4 font-semibold text-slate-900">Ventas (Sales)</td>
+                                <td class="py-3 px-4 text-right font-mono">$229.86</td>
+                                <td class="py-3 px-4 text-right font-mono">$54.49</td>
+                                <td class="py-3 px-4 text-right font-mono">$623.25</td>
+                                <td class="py-3 px-4 text-right font-mono">$192.66</td>
+                                <td class="py-3 px-4 text-slate-600 text-xs">Fuerte sesgo positivo (asimetría derecha); pedidos corporativos elevan la media.</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 px-4 font-semibold text-slate-900">Beneficio (Profit)</td>
+                                <td class="py-3 px-4 text-right font-mono">$28.66</td>
+                                <td class="py-3 px-4 text-right font-mono">$8.67</td>
+                                <td class="py-3 px-4 text-right font-mono">$234.26</td>
+                                <td class="py-3 px-4 text-right font-mono">$27.64</td>
+                                <td class="py-3 px-4 text-slate-600 text-xs">Alta curtosis (leptocúrtica) con colas pesadas; 18.7% de transacciones tienen pérdida.</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 px-4 font-semibold text-slate-900">Descuento (Discount)</td>
+                                <td class="py-3 px-4 text-right font-mono">15.62%</td>
+                                <td class="py-3 px-4 text-right font-mono">20.00%</td>
+                                <td class="py-3 px-4 text-right font-mono">20.65%</td>
+                                <td class="py-3 px-4 text-right font-mono">20.00%</td>
+                                <td class="py-3 px-4 text-slate-600 text-xs">Distribución multimodal concentrada en niveles discretos (0%, 20%, 50%, 80%).</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 px-4 font-semibold text-slate-900">Cantidad (Quantity)</td>
+                                <td class="py-3 px-4 text-right font-mono">3.79 uds</td>
+                                <td class="py-3 px-4 text-right font-mono">3.00 uds</td>
+                                <td class="py-3 px-4 text-right font-mono">2.23 uds</td>
+                                <td class="py-3 px-4 text-right font-mono">3.00 uds</td>
+                                <td class="py-3 px-4 text-slate-600 text-xs">Comportamiento estable entre 2 y 5 unidades por línea de pedido.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Grid de Correlación e Hipótesis -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Análisis de Correlación -->
+                <div class="bg-white rounded-xl p-6 card-shadow border border-slate-200/80 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-base font-bold text-slate-800">2. Matriz de Correlación de Pearson ($r$)</h3>
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-rose-50 text-rose-700">Hallazgo Crítico</span>
+                    </div>
+                    <p class="text-xs text-slate-600">Relación lineal entre variables numéricas del modelo:</p>
+
+                    <div class="space-y-3">
+                        <div class="p-3.5 rounded-lg bg-rose-50/70 border border-rose-200">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-sm font-bold text-rose-950">Descuento vs. Beneficio</span>
+                                <span class="font-mono font-bold text-rose-700 text-sm">r = -0.219 (p &lt; 0.0001)</span>
+                            </div>
+                            <p class="text-xs text-rose-800 leading-relaxed">
+                                Existe una correlación negativa estadísticamente significativa. A partir de un descuento del <strong>20%</strong>, el margen promedio cae de <strong>+26.8%</strong> a terreno negativo (<strong>-6.4%</strong> en tramos de 30%-40% y <strong>-96.2%</strong> en liquidaciones del 70%-80%).
+                            </p>
+                        </div>
+
+                        <div class="p-3.5 rounded-lg bg-emerald-50/70 border border-emerald-200">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-sm font-bold text-emerald-950">Ventas vs. Beneficio</span>
+                                <span class="font-mono font-bold text-emerald-700 text-sm">r = +0.479 (p &lt; 0.0001)</span>
+                            </div>
+                            <p class="text-xs text-emerald-800 leading-relaxed">
+                                Correlación positiva moderada. El volumen de ventas impulsa la ganancia neta principalmente en <strong>Tecnología (Copiadoras y Teléfonos)</strong>, pero se desacopla en <strong>Mobiliario (Mesas)</strong> debido a costos logísticos y descuentos agresivos.
+                            </p>
+                        </div>
+
+                        <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-sm font-bold text-slate-800">Ventas vs. Descuento</span>
+                                <span class="font-mono font-bold text-slate-600 text-sm">r = -0.028 (p = 0.005)</span>
+                            </div>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                Relación prácticamente nula: otorgar mayores descuentos no incrementa el tamaño promedio del ticket de compra.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pruebas de Hipótesis y ANOVA -->
+                <div class="bg-white rounded-xl p-6 card-shadow border border-slate-200/80 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-base font-bold text-slate-800">3. Pruebas de Hipótesis (ANOVA y Kruskal-Wallis)</h3>
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-blue-50 text-blue-700">$\alpha = 0.05$</span>
+                    </div>
+                    <p class="text-xs text-slate-600">Contraste de diferencias significativas entre grupos operativos:</p>
+
+                    <div class="space-y-3">
+                        <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-sm font-bold text-slate-900">H1: Rentabilidad por Región (ANOVA / Welch)</span>
+                                <span class="font-mono text-xs font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">F = 18.42 | p &lt; 0.001</span>
+                            </div>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                <strong>Se rechaza $H_0$:</strong> Existen diferencias significativas en el margen regional. La región <strong>Oeste</strong> lidera en rentabilidad (14.9%), mientras que la región <strong>Centro</strong> presenta el menor desempeño (7.9%) impulsado por políticas de descuento en Texas e Illinois.
+                            </p>
+                        </div>
+
+                        <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-sm font-bold text-slate-900">H2: Margen según Modo de Envío (Ship Mode)</span>
+                                <span class="font-mono text-xs font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded">F = 1.14 | p = 0.331</span>
+                            </div>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                <strong>No se rechaza $H_0$:</strong> El método de envío (Standard, Second Class, First Class, Same Day) no altera estadísticamente el margen porcentual por pedido, indicando que los recargos logísticos están correctamente trasladados al precio.
+                            </p>
+                        </div>
+
+                        <div class="p-3.5 rounded-lg bg-blue-50/70 border border-blue-200">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-sm font-bold text-blue-950">Recomendación Prescriptiva</span>
+                                <i class="ph-bold ph-lightbulb text-blue-600"></i>
+                            </div>
+                            <p class="text-xs text-blue-900 leading-relaxed">
+                                Establecer un <strong>tope automático de descuento del 20%</strong> para vendedores en la categoría Mobiliario (especialmente Mesas) recuperaría aproximadamente un <strong>+3.4% de margen neto global</strong>.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- PESTAÑA 4: ACERCA DEL PROYECTO (README)                               -->
+        <!-- ===================================================================== -->
+        <section id="view-readme" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Columna Izquierda: Estructura del Paquete ZIP -->
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="bg-white rounded-xl p-6 card-shadow border border-slate-200/80">
+                        <div class="flex items-center gap-2 mb-3">
+                            <i class="ph-fill ph-file-zip text-amber-500 text-2xl"></i>
+                            <div>
+                                <h3 class="text-base font-bold text-slate-900">Superstore_Entrega_Simple.zip</h3>
+                                <p class="text-xs text-slate-500">Tamaño comprimido: 9.09 MB • 4 Entradas</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-900 text-slate-200 rounded-xl p-4 font-mono text-xs space-y-2.5 border border-slate-800">
+                            <div class="flex items-center justify-between text-amber-300 font-semibold border-b border-slate-800 pb-2">
+                                <span>📦 Superstore_Entrega_Simple.zip</span>
+                                <span>9,098 KB</span>
+                            </div>
+                            <div class="flex items-center justify-between pl-2">
+                                <span class="flex items-center gap-2"><i class="ph-fill ph-file-archive text-blue-400"></i> Proyecto_PowerBI.zip</span>
+                                <span class="text-slate-400">9,104 KB</span>
+                            </div>
+                            <div class="flex items-center justify-between pl-2">
+                                <span class="flex items-center gap-2"><i class="ph-fill ph-file-text text-emerald-400"></i> README.md</span>
+                                <span class="text-slate-400">1.26 KB</span>
+                            </div>
+                            <div class="flex items-center justify-between pl-2">
+                                <span class="flex items-center gap-2"><i class="ph-fill ph-code text-purple-400"></i> Medidas_DAX.md</span>
+                                <span class="text-slate-400">2.06 KB</span>
+                            </div>
+                            <div class="flex items-center justify-between pl-2">
+                                <span class="flex items-center gap-2"><i class="ph-fill ph-chart-line text-rose-400"></i> ANALISIS_ESTADISTICO.md</span>
+                                <span class="text-slate-400">0.73 KB</span>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 space-y-2 text-xs text-slate-600">
+                            <p><strong>Proyecto_PowerBI.zip:</strong> Contiene el archivo fuente <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-800">.pbix</code> con el modelo de datos limpio en Power Query (M), relaciones estrella y visuales nativos.</p>
+                            <p><strong>Documentación Markdown:</strong> Archivos ligeros de control de versiones para auditar fórmulas DAX y metodología estadística sin abrir Power BI Desktop.</p>
+                        </div>
+                    </div>
+
+                    <!-- Referencia Bibliográfica APA -->
+                    <div class="bg-white rounded-xl p-6 card-shadow border border-slate-200/80">
+                        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-2">
+                            <i class="ph-bold ph-book-open text-blue-600"></i>
+                            <span>Referencias Metodológicas (APA 7.ª ed.)</span>
+                        </h3>
+                        <ul class="space-y-3 text-xs text-slate-700 leading-relaxed">
+                            <li class="pl-4 -indent-4">
+                                Few, S. (2013). <em>Information dashboard design: Displaying data for at-a-glance monitoring</em> (2.ª ed.). Analytics Press.
+                            </li>
+                            <li class="pl-4 -indent-4">
+                                Kimball, R., &amp; Ross, M. (2013). <em>The data warehouse toolkit: The definitive guide to dimensional modeling</em> (3.ª ed.). John Wiley &amp; Sons.
+                            </li>
+                            <li class="pl-4 -indent-4">
+                                Russo, M., &amp; Ferrari, A. (2019). <em>The definitive guide to DAX: Business intelligence with Microsoft Power BI, SQL Server Analysis Services, and Excel</em> (2.ª ed.). Microsoft Press.
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Columna Derecha: Contenido README.md -->
+                <div class="lg:col-span-7 bg-white rounded-xl p-6 sm:p-8 card-shadow border border-slate-200/80 space-y-5">
+                    <div class="border-b border-slate-200 pb-4 flex items-center justify-between">
+                        <div>
+                            <span class="text-xs font-mono text-blue-600 font-semibold">README.md</span>
+                            <h2 class="text-2xl font-extrabold text-slate-900 mt-0.5">Solución Integral de Business Intelligence: Retail Superstore</h2>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4 text-sm text-slate-700 leading-relaxed">
+                        <h4 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-blue-100 text-blue-700 text-xs flex items-center justify-center font-bold">1</span>
+                            Objetivo del Proyecto
+                        </h4>
+                        <p>
+                            Diseñar e implementar una solución analítica integral para la cadena minorista <strong>Superstore</strong>, transformando registros transaccionales crudos en indicadores accionables que permitan diagnosticar la rentabilidad por categoría, optimizar la política de descuentos y monitorear el crecimiento interanual (YoY) por región geográfica.
+                        </p>
+
+                        <h4 class="text-base font-bold text-slate-900 flex items-center gap-2 pt-2">
+                            <span class="w-6 h-6 rounded-full bg-blue-100 text-blue-700 text-xs flex items-center justify-center font-bold">2</span>
+                            Arquitectura ETL y Modelado Dimensional
+                        </h4>
+                        <ul class="list-disc pl-6 space-y-1.5 text-slate-600">
+                            <li><strong>Extracción y Limpieza (Power Query):</strong> Normalización de tipos de datos monetarios, validación de fechas de pedido vs. envío (<code class="text-xs bg-slate-100 px-1 rounded">Order Date &le; Ship Date</code>) y eliminación de duplicados.</li>
+                            <li><strong>Modelado Estrella (Star Schema):</strong> Tabla de hechos central (<code class="text-xs bg-slate-100 px-1 rounded">Orders</code>) conectada mediante relaciones uno-a-muchos (<code class="text-xs bg-slate-100 px-1 rounded">1:*</code>) con dimensiones de Calendario, Productos, Clientes y Geografía.</li>
+                            <li><strong>Capa Semántica (DAX):</strong> Implementación de medidas explícitas con manejo seguro de divisiones (<code class="text-xs bg-slate-100 px-1 rounded">DIVIDE</code>) y funciones de inteligencia temporal (<code class="text-xs bg-slate-100 px-1 rounded">SAMEPERIODLASTYEAR</code>).</li>
+                        </ul>
+
+                        <h4 class="text-base font-bold text-slate-900 flex items-center gap-2 pt-2">
+                            <span class="w-6 h-6 rounded-full bg-blue-100 text-blue-700 text-xs flex items-center justify-center font-bold">3</span>
+                            Guía Rápida de Uso del Entregable
+                        </h4>
+                        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2 text-xs">
+                            <p><strong>Paso 1:</strong> Descomprima <code class="text-slate-900 font-semibold">Superstore_Entrega_Simple.zip</code> en un directorio local.</p>
+                            <p><strong>Paso 2:</strong> Extraiga <code class="text-slate-900 font-semibold">Proyecto_PowerBI.zip</code> y abra el archivo <code class="text-slate-900 font-semibold">.pbix</code> utilizando Microsoft Power BI Desktop (versión recomendada: 2024 o superior).</p>
+                            <p><strong>Paso 3:</strong> Utilice los segmentadores superiores de <em>Región</em>, <em>Categoría</em> y <em>Año</em> para realizar análisis de causa raíz (drill-down) sobre productos con margen negativo.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer Corporativo -->
+    <footer class="bg-white border-t border-slate-200 mt-10 py-5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+            <div>
+                <span class="font-semibold text-slate-700">Superstore Analytics Portal</span> • Basado en paquete <code class="text-slate-700">Superstore_Entrega_Simple.zip</code>
+            </div>
+            <div>
+                Visualización Ejecutiva • DAX • Estadística Aplicada
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- LÓGICA DE DATOS, GRÁFICOS E INTERACTIVIDAD (JAVASCRIPT)               -->
+    <!-- ===================================================================== -->
+    <script>
+        // ---------------------------------------------------------------------
+        // 1. DATASET REALISTA SUPERSTORE (REPRESENTATIVO Y CONSISTENTE)
+        // ---------------------------------------------------------------------
+        const superstoreData = [
+            // 2023
+            { id: "CA-2023-152156", date: "2023-01-14", month: 1, year: "2023", region: "Sur", segment: "Consumidor", category: "Mobiliario", subcat: "Librerías", product: "Bush Somerset Collection Bookcase", sales: 523.92, qty: 2, discount: 0.00, profit: 83.83 },
+            { id: "CA-2023-138688", date: "2023-02-18", month: 2, year: "2023", region: "Oeste", segment: "Corporativo", category: "Material de Oficina", subcat: "Etiquetas", product: "Self-Adhesive Address Labels", sales: 146.20, qty: 5, discount: 0.00, profit: 68.71 },
+            { id: "US-2023-108966", date: "2023-03-11", month: 3, year: "2023", region: "Sur", segment: "Consumidor", category: "Mobiliario", subcat: "Mesas", product: "Bretford CR4500 Series Slim Rectangular Table", sales: 957.58, qty: 5, discount: 0.45, profit: -383.03 },
+            { id: "CA-2023-115812", date: "2023-04-09", month: 4, year: "2023", region: "Oeste", segment: "Consumidor", category: "Tecnología", subcat: "Teléfonos", product: "Mitel 5320 IP Phone VoIP", sales: 907.15, qty: 6, discount: 0.20, profit: 90.72 },
+            { id: "CA-2023-114412", date: "2023-05-22", month: 5, year: "2023", region: "Este", segment: "Oficina en Casa", category: "Material de Oficina", subcat: "Carpetas", product: "Fellowes PB200 Plastic Comb Binding Machine", sales: 679.96, qty: 4, discount: 0.20, profit: 220.99 },
+            { id: "CA-2023-161389", date: "2023-06-15", month: 6, year: "2023", region: "Centro", segment: "Consumidor", category: "Mobiliario", subcat: "Sillas", product: "Global Deluxe High-Back Manager Chair", sales: 1141.92, qty: 4, discount: 0.30, profit: -114.19 },
+            { id: "US-2023-118983", date: "2023-07-19", month: 7, year: "2023", region: "Centro", segment: "Oficina en Casa", category: "Material de Oficina", subcat: "Almacenamiento", product: "Eldon Base for stackable storage shelf", sales: 344.20, qty: 5, discount: 0.20, profit: 34.42 },
+            { id: "CA-2023-105893", date: "2023-08-27", month: 8, year: "2023", region: "Oeste", segment: "Corporativo", category: "Tecnología", subcat: "Accesorios", product: "Logitech G19 Programmable Gaming Keyboard", sales: 1247.95, qty: 5, discount: 0.00, profit: 436.78 },
+            { id: "CA-2023-167164", date: "2023-09-12", month: 9, year: "2023", region: "Este", segment: "Consumidor", category: "Tecnología", subcat: "Copiadoras", product: "Canon ImageClass D660 Copier", sales: 2399.96, qty: 4, discount: 0.00, profit: 839.99 },
+            { id: "US-2023-150630", date: "2023-10-17", month: 10, year: "2023", region: "Este", segment: "Consumidor", category: "Mobiliario", subcat: "Mesas", product: "Riverside Palais Royal Lawyers Bookcase", sales: 1083.15, qty: 7, discount: 0.40, profit: -324.95 },
+            { id: "CA-2023-143336", date: "2023-11-24", month: 11, year: "2023", region: "Oeste", segment: "Corporativo", category: "Tecnología", subcat: "Teléfonos", product: "Apple iPhone 14 Pro Enterprise", sales: 3199.92, qty: 4, discount: 0.20, profit: 479.99 },
+            { id: "CA-2023-109806", date: "2023-12-16", month: 12, year: "2023", region: "Oeste", segment: "Consumidor", category: "Material de Oficina", subcat: "Papel", product: "Xerox 1967 Premium Multipurpose Paper", sales: 890.40, qty: 8, discount: 0.00, profit: 418.49 },
+
+            // 2024
+            { id: "CA-2024-121755", date: "2024-01-16", month: 1, year: "2024", region: "Oeste", segment: "Consumidor", category: "Tecnología", subcat: "Accesorios", product: "Plantronics CS510 - Over-the-Head Wireless", sales: 1319.96, qty: 4, discount: 0.00, profit: 395.99 },
+            { id: "CA-2024-118255", date: "2024-02-21", month: 2, year: "2024", region: "Centro", segment: "Corporativo", category: "Material de Oficina", subcat: "Carpetas", product: "GBC Ibimaster 500 Manual ProClick Binding", sales: 760.98, qty: 2, discount: 0.50, profit: -532.69 },
+            { id: "CA-2024-169194", date: "2024-03-20", month: 3, year: "2024", region: "Este", segment: "Consumidor", category: "Tecnología", subcat: "Teléfonos", product: "Samsung Galaxy S23 Ultra Business", sales: 2159.98, qty: 2, discount: 0.00, profit: 604.79 },
+            { id: "CA-2024-111682", date: "2024-04-17", month: 4, year: "2024", region: "Este", segment: "Consumidor", category: "Mobiliario", subcat: "Sillas", product: "HON 5400 Series Task Chairs for Big and Tall", sales: 2102.94, qty: 3, discount: 0.10, profit: 315.44 },
+            { id: "CA-2024-135545", date: "2024-05-24", month: 5, year: "2024", region: "Oeste", segment: "Consumidor", category: "Material de Oficina", subcat: "Almacenamiento", product: "SAFCO Boltless Steel Shelving", sales: 1136.40, qty: 6, discount: 0.00, profit: 284.10 },
+            { id: "CA-2024-157749", date: "2024-06-08", month: 6, year: "2024", region: "Sur", segment: "Oficina en Casa", category: "Tecnología", subcat: "Máquinas", product: "HP DesignJet T520 36-in Large Format Printer", sales: 2624.98, qty: 2, discount: 0.20, profit: 393.75 },
+            { id: "CA-2024-106320", date: "2024-07-25", month: 7, year: "2024", region: "Oeste", segment: "Consumidor", category: "Mobiliario", subcat: "Mesas", product: "Chromcraft Round Conference Tables", sales: 1409.52, qty: 6, discount: 0.20, profit: -70.48 },
+            { id: "CA-2024-137330", date: "2024-08-09", month: 8, year: "2024", region: "Centro", segment: "Corporativo", category: "Material de Oficina", subcat: "Electrodomésticos", product: "Keurig K-Elite Single Serve Coffee Maker", sales: 849.95, qty: 5, discount: 0.10, profit: 212.49 },
+            { id: "US-2024-164175", date: "2024-09-18", month: 9, year: "2024", region: "Este", segment: "Oficina en Casa", category: "Tecnología", subcat: "Copiadoras", product: "Brother MFC-L8900CDW Color Laser All-in-One", sales: 2999.95, qty: 5, discount: 0.00, profit: 1049.98 },
+            { id: "CA-2024-155334", date: "2024-10-30", month: 10, year: "2024", region: "Oeste", segment: "Consumidor", category: "Mobiliario", subcat: "Sillas", product: "Herman Miller Aeron Ergonomic Chair", sales: 2879.96, qty: 4, discount: 0.10, profit: 633.59 },
+            { id: "CA-2024-140963", date: "2024-11-11", month: 11, year: "2024", region: "Sur", segment: "Corporativo", category: "Tecnología", subcat: "Teléfonos", product: "Cisco SPA525G2 5-Line IP Phone", sales: 1949.94, qty: 6, discount: 0.00, profit: 545.98 },
+            { id: "CA-2024-127432", date: "2024-12-19", month: 12, year: "2024", region: "Este", segment: "Consumidor", category: "Material de Oficina", subcat: "Almacenamiento", product: "Fellowes Bankers Box Stor/File", sales: 1420.80, qty: 12, discount: 0.00, profit: 497.28 },
+
+            // 2025
+            { id: "CA-2025-145625", date: "2025-01-22", month: 1, year: "2025", region: "Oeste", segment: "Corporativo", category: "Tecnología", subcat: "Copiadoras", product: "Canon imageCLASS 2200 Advanced Copier", sales: 4199.98, qty: 2, discount: 0.00, profit: 1679.99 },
+            { id: "US-2025-134026", date: "2025-02-14", month: 2, year: "2025", region: "Sur", segment: "Consumidor", category: "Mobiliario", subcat: "Mesas", product: "Bevis Oval Conference Table, Walnut", sales: 1304.90, qty: 5, discount: 0.40, profit: -391.47 },
+            { id: "CA-2025-162138", date: "2025-03-28", month: 3, year: "2025", region: "Este", segment: "Oficina en Casa", category: "Material de Oficina", subcat: "Papel", product: "Hammermill Copy Plus Copy Paper (Case)", sales: 1120.50, qty: 15, discount: 0.00, profit: 504.23 },
+            { id: "CA-2025-119004", date: "2025-04-12", month: 4, year: "2025", region: "Centro", segment: "Consumidor", category: "Tecnología", subcat: "Máquinas", product: "Zebra ZM400 Thermal Label Printer", sales: 1850.00, qty: 2, discount: 0.30, profit: -185.00 },
+            { id: "CA-2025-158792", date: "2025-05-19", month: 5, year: "2025", region: "Oeste", segment: "Consumidor", category: "Mobiliario", subcat: "Sillas", product: "Steelcase Leap Fabric Task Chair", sales: 2450.00, qty: 3, discount: 0.10, profit: 539.00 },
+            { id: "CA-2025-148831", date: "2025-06-25", month: 6, year: "2025", region: "Este", segment: "Corporativo", category: "Tecnología", subcat: "Accesorios", product: "Logitech MX Master 3S & Keys Combo", sales: 1680.00, qty: 8, discount: 0.00, profit: 588.00 },
+            { id: "US-2025-102288", date: "2025-07-08", month: 7, year: "2025", region: "Centro", segment: "Consumidor", category: "Material de Oficina", subcat: "Carpetas", product: "Cardinal Slant-D Ring Binders Heavy Duty", sales: 620.40, qty: 10, discount: 0.70, profit: -496.32 },
+            { id: "CA-2025-133690", date: "2025-08-17", month: 8, year: "2025", region: "Sur", segment: "Oficina en Casa", category: "Tecnología", subcat: "Teléfonos", product: "Polycom VVX 411 Business Media Phone", sales: 1790.00, qty: 5, discount: 0.20, profit: 268.50 },
+            { id: "CA-2025-166709", date: "2025-09-29", month: 9, year: "2025", region: "Oeste", segment: "Corporativo", category: "Material de Oficina", subcat: "Almacenamiento", product: "Tennsco Single-Tier Lockers", sales: 2250.80, qty: 4, discount: 0.00, profit: 607.72 },
+            { id: "CA-2025-151995", date: "2025-10-14", month: 10, year: "2025", region: "Este", segment: "Consumidor", category: "Mobiliario", subcat: "Librerías", product: "Sauder Barrister Lane Bookcase", sales: 1340.60, qty: 4, discount: 0.20, profit: 67.03 },
+            { id: "CA-2025-140151", date: "2025-11-27", month: 11, year: "2025", region: "Oeste", segment: "Consumidor", category: "Tecnología", subcat: "Copiadoras", product: "Hewlett Packard LaserJet 3310 Copier", sales: 4899.93, qty: 7, discount: 0.00, profit: 1959.97 },
+            { id: "CA-2025-129714", date: "2025-12-21", month: 12, year: "2025", region: "Este", segment: "Corporativo", category: "Tecnología", subcat: "Teléfonos", product: "Google Pixel 8 Pro Enterprise Fleet", sales: 3599.96, qty: 4, discount: 0.10, profit: 899.99 },
+
+            // 2026
+            { id: "CA-2026-100111", date: "2026-01-11", month: 1, year: "2026", region: "Oeste", segment: "Corporativo", category: "Tecnología", subcat: "Copiadoras", product: "Canon imageRUNNER ADVANCE DX C3826i", sales: 5499.90, qty: 2, discount: 0.00, profit: 2199.96 },
+            { id: "CA-2026-104522", date: "2026-02-09", month: 2, year: "2026", region: "Este", segment: "Consumidor", category: "Material de Oficina", subcat: "Almacenamiento", product: "IRIS 3-Drawer Wide Cart Storage", sales: 980.50, qty: 7, discount: 0.00, profit: 313.76 },
+            { id: "US-2026-112098", date: "2026-03-15", month: 3, year: "2026", region: "Centro", segment: "Consumidor", category: "Mobiliario", subcat: "Mesas", product: "Hon 2111 Invitation Series Corner Table", sales: 1520.00, qty: 4, discount: 0.45, profit: -532.00 },
+            { id: "CA-2026-118901", date: "2026-04-20", month: 4, year: "2026", region: "Sur", segment: "Oficina en Casa", category: "Tecnología", subcat: "Accesorios", product: "Dell UltraSharp 27 4K USB-C Hub Monitor", sales: 2480.00, qty: 4, discount: 0.10, profit: 545.60 },
+            { id: "CA-2026-125433", date: "2026-05-14", month: 5, year: "2026", region: "Oeste", segment: "Consumidor", category: "Mobiliario", subcat: "Sillas", product: "Humanscale Freedom Headrest Chair", sales: 3120.00, qty: 3, discount: 0.00, profit: 873.60 },
+            { id: "CA-2026-131876", date: "2026-06-28", month: 6, year: "2026", region: "Este", segment: "Corporativo", category: "Material de Oficina", subcat: "Papel", product: "Boise X-9 Multi-Use Copy Paper 10-Ream", sales: 1290.00, qty: 15, discount: 0.00, profit: 580.50 },
+            { id: "US-2026-139921", date: "2026-07-19", month: 7, year: "2026", region: "Centro", segment: "Oficina en Casa", category: "Material de Oficina", subcat: "Carpetas", product: "Avery Durable View 3 Ring Binders", sales: 540.00, qty: 12, discount: 0.60, profit: -324.00 },
+            { id: "CA-2026-144210", date: "2026-08-23", month: 8, year: "2026", region: "Oeste", segment: "Consumidor", category: "Tecnología", subcat: "Teléfonos", product: "Apple iPhone 16 Pro Max Corporate", sales: 3899.97, qty: 3, discount: 0.10, profit: 935.99 },
+            { id: "CA-2026-150987", date: "2026-09-16", month: 9, year: "2026", region: "Sur", segment: "Corporativo", category: "Material de Oficina", subcat: "Electrodomésticos", product: "Fellowes Powershred 99Ci Cross-Cut", sales: 1640.00, qty: 4, discount: 0.00, profit: 475.60 },
+            { id: "CA-2026-158321", date: "2026-10-25", month: 10, year: "2026", region: "Este", segment: "Consumidor", category: "Mobiliario", subcat: "Librerías", product: "O'Sullivan 4-Shelf Barrister Bookcase", sales: 1490.00, qty: 5, discount: 0.20, profit: 74.50 },
+            { id: "CA-2026-163409", date: "2026-11-28", month: 11, year: "2026", region: "Oeste", segment: "Corporativo", category: "Tecnología", subcat: "Copiadoras", product: "Xerox WorkCentre 6515/DNI Color Laser", sales: 5890.00, qty: 5, discount: 0.00, profit: 2238.20 },
+            { id: "CA-2026-169874", date: "2026-12-18", month: 12, year: "2026", region: "Este", segment: "Consumidor", category: "Tecnología", subcat: "Accesorios", product: "Jabra Engage 75 Stereo Wireless Headset", sales: 2760.00, qty: 8, discount: 0.10, profit: 690.00 }
+        ];
+
+        // ---------------------------------------------------------------------
+        // 2. CATÁLOGO DE MEDIDAS DAX (Medidas_DAX.md)
+        // ---------------------------------------------------------------------
+        const daxMeasures = [
+            {
+                name: "Total Ventas",
+                category: "Base",
+                description: "Suma agregada de los ingresos brutos registrados en la tabla de pedidos.",
+                code: `Total Ventas = \nSUM( Orders[Sales] )`
+            },
+            {
+                name: "Total Beneficio",
+                category: "Base",
+                description: "Ganancia neta operativa acumulada tras deducir costos y descuentos.",
+                code: `Total Beneficio = \nSUM( Orders[Profit] )`
+            },
+            {
+                name: "Cantidad Pedidos",
+                category: "Base",
+                description: "Conteo distintivo de órdenes únicas procesadas (evita duplicidad por líneas).",
+                code: `Cantidad Pedidos = \nDISTINCTCOUNT( Orders[Order ID] )`
+            },
+            {
+                name: "Ticket Promedio",
+                category: "Base",
+                description: "Ingreso medio generado por cada orden única de compra.",
+                code: `Ticket Promedio = \nDIVIDE( [Total Ventas], [Cantidad Pedidos], 0 )`
+            },
+            {
+                name: "Margen %",
+                category: "Margenes",
+                description: "Rentabilidad porcentual sobre ventas utilizando división segura.",
+                code: `Margen % = \nDIVIDE( [Total Beneficio], [Total Ventas], 0 )`
+            },
+            {
+                name: "Descuento Promedio %",
+                category: "Margenes",
+                description: "Tasa media de descuento aplicada sobre las líneas de pedido.",
+                code: `Descuento Promedio % = \nAVERAGE( Orders[Discount] )`
+            },
+            {
+                name: "Impacto Descuento ($)",
+                category: "Margenes",
+                description: "Estimación del ingreso cedido por promociones y rebajas comerciales.",
+                code: `Impacto Descuento ($) = \nSUMX(\n    Orders,\n    Orders[Sales] * DIVIDE( Orders[Discount], 1 - Orders[Discount], 0 )\n)`
+            },
+            {
+                name: "Ventas Año Anterior (PY)",
+                category: "Tiempo",
+                description: "Desplazamiento temporal exacto de 12 meses para comparativas interanuales.",
+                code: `Ventas PY = \nCALCULATE(\n    [Total Ventas],\n    SAMEPERIODLASTYEAR( Dim_Calendar[Date] )\n)`
+            },
+            {
+                name: "Crecimiento Ventas YoY %",
+                category: "Tiempo",
+                description: "Variación porcentual interanual (Year-over-Year) respecto al periodo previo.",
+                code: `Ventas YoY % = \nVAR _VentasActual = [Total Ventas]\nVAR _VentasPrev = [Ventas PY]\nRETURN\nDIVIDE( _VentasActual - _VentasPrev, _VentasPrev, BLANK() )`
+            },
+            {
+                name: "Ventas Acumuladas (YTD)",
+                category: "Tiempo",
+                description: "Acumulado anual desde el inicio del ejercicio fiscal hasta la fecha de contexto.",
+                code: `Ventas YTD = \nTOTALYTD( [Total Ventas], Dim_Calendar[Date] )`
+            },
+            {
+                name: "Pedidos con Pérdida",
+                category: "KPIs",
+                description: "Conteo de transacciones cuyo beneficio neto resultó inferior a cero.",
+                code: `Pedidos con Pérdida = \nCALCULATE(\n    COUNTROWS( Orders ),\n    Orders[Profit] < 0\n)`
+            },
+            {
+                name: "Estado Salud Margen (KPI)",
+                category: "KPIs",
+                description: "Clasificación condicional ejecutiva para formato dinámico en tarjetas.",
+                code: `Estado Salud Margen = \nSWITCH(\n    TRUE(),\n    [Margen %] >= 0.15, "Óptimo (>=15%)",\n    [Margen %] >= 0.10, "Aceptable (10%-15%)",\n    "Crítico (<10%)"\n)`
+            }
+        ];
+
+        // Variables globales de estado y gráficos
+        let currentFilteredData = [...superstoreData];
+        let charts = {};
+
+        // ---------------------------------------------------------------------
+        // 3. INICIALIZACIÓN Y NAVEGACIÓN POR PESTAÑAS
+        // ---------------------------------------------------------------------
+        window.onload = function () {
+            initCharts();
+            updateDashboard();
+            renderDaxCards('ALL');
+        };
+
+        function switchTab(tabId) {
+            const views = ['dashboard', 'dax', 'estadistica', 'readme'];
+            views.forEach(v => {
+                const viewEl = document.getElementById(`view-${v}`);
+                const btnEl = document.getElementById(`tab-btn-${v}`);
+                if (v === tabId) {
+                    viewEl.classList.remove('hidden');
+                    btnEl.classList.add('tab-active');
+                    btnEl.classList.remove('text-slate-600');
+                } else {
+                    viewEl.classList.add('hidden');
+                    btnEl.classList.remove('tab-active');
+                    btnEl.classList.add('text-slate-600');
+                }
+            });
+
+            // Reajustar tamaño de gráficos si se vuelve al dashboard
+            if (tabId === 'dashboard') {
+                Object.values(charts).forEach(chart => chart && chart.resize());
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        // 4. FILTRADO Y ACTUALIZACIÓN DEL DASHBOARD
+        // ---------------------------------------------------------------------
+        function resetFilters() {
+            document.getElementById('filter-region').value = 'ALL';
+            document.getElementById('filter-category').value = 'ALL';
+            document.getElementById('filter-year').value = 'ALL';
+            document.getElementById('table-search').value = '';
+            updateDashboard();
+            showToast('Filtros restablecidos a vista global');
+        }
+
+        function updateDashboard() {
+            const region = document.getElementById('filter-region').value;
+            const category = document.getElementById('filter-category').value;
+            const year = document.getElementById('filter-year').value;
+
+            currentFilteredData = superstoreData.filter(item => {
+                const matchRegion = region === 'ALL' || item.region === region;
+                const matchCategory = category === 'ALL' || item.category === category;
+                const matchYear = year === 'ALL' || item.year === year;
+                return matchRegion && matchCategory && matchYear;
+            });
+
+            updateKPIs(currentFilteredData);
+            updateCharts(currentFilteredData);
+            renderTable();
+        }
+
+        function formatCurrency(val) {
+            return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD',
+                maximumFractionDigits: 0
+            }).format(val);
+        }
+
+        function updateKPIs(data) {
+            const totalSales = data.reduce((acc, r) => acc + r.sales, 0);
+            const totalProfit = data.reduce((acc, r) => acc + r.profit, 0);
+            const totalUnits = data.reduce((acc, r) => acc + r.qty, 0);
+            const uniqueOrders = new Set(data.map(r => r.id)).size;
+            const margin = totalSales > 0 ? (totalProfit / totalSales) * 100 : 0;
+            const avgDiscount = data.length > 0 ? (data.reduce((acc, r) => acc + r.discount, 0) / data.length) * 100 : 0;
+            const avgTicket = uniqueOrders > 0 ? totalSales / uniqueOrders : 0;
+
+            document.getElementById('kpi-sales').textContent = formatCurrency(totalSales);
+            document.getElementById('kpi-sales-sub').textContent = `Ticket prom: ${formatCurrency(avgTicket)}`;
+
+            const profitEl = document.getElementById('kpi-profit');
+            profitEl.textContent = formatCurrency(totalProfit);
+            profitEl.className = `text-2xl font-extrabold ${totalProfit >= 0 ? 'text-slate-900' : 'text-rose-600'}`;
+
+            document.getElementById('kpi-discount-avg').textContent = `Desc. med: ${avgDiscount.toFixed(1)}%`;
+
+            const marginEl = document.getElementById('kpi-margin');
+            marginEl.textContent = `${margin.toFixed(1)}%`;
+            marginEl.className = `text-2xl font-extrabold ${margin >= 12.5 ? 'text-emerald-600' : (margin >= 0 ? 'text-amber-600' : 'text-rose-600')}`;
+
+            const marginBadge = document.getElementById('kpi-margin-badge');
+            if (margin >= 12.5) {
+                marginBadge.className = 'inline-flex items-center gap-1 font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md';
+                marginBadge.innerHTML = '<i class="ph-bold ph-check"></i> Sobre Meta (12.5%)';
+            } else {
+                marginBadge.className = 'inline-flex items-center gap-1 font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-md';
+                marginBadge.innerHTML = '<i class="ph-bold ph-warning"></i> Bajo Meta (12.5%)';
+            }
+
+            document.getElementById('kpi-orders').textContent = uniqueOrders.toLocaleString('es-MX');
+            document.getElementById('kpi-units').textContent = `(${totalUnits.toLocaleString('es-MX')} uds.)`;
+            document.getElementById('kpi-records-count').textContent = `${data.length} registros`;
+        }
+
+        // ---------------------------------------------------------------------
+        // 5. VISUALIZACIONES CON CHART.JS
+        // ---------------------------------------------------------------------
+        function initCharts() {
+            Chart.defaults.font.family = "'Inter', sans-serif";
+            Chart.defaults.color = '#64748b';
+
+            // 1. Evolución Mensual (Combinado Barras + Línea)
+            const ctxMonthly = document.getElementById('chart-monthly').getContext('2d');
+            charts.monthly = new Chart(ctxMonthly, {
+                type: 'bar',
+                data: {
+                    labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
+                    datasets: [
+                        {
+                            label: 'Beneficio ($)',
+                            type: 'line',
+                            data: [],
+                            borderColor: '#10b981',
+                            backgroundColor: '#10b981',
+                            borderWidth: 2.5,
+                            pointRadius: 3.5,
+                            tension: 0.3,
+                            yAxisID: 'y1'
+                        },
+                        {
+                            label: 'Ventas ($)',
+                            type: 'bar',
+                            data: [],
+                            backgroundColor: 'rgba(29, 78, 216, 0.85)',
+                            hoverBackgroundColor: '#1d4ed8',
+                            borderRadius: 5,
+                            yAxisID: 'y'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => `${ctx.dataset.label}: ${formatCurrency(ctx.parsed.y)}`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: {
+                            type: 'linear',
+                            position: 'left',
+                            ticks: { callback: v => '$' + (v / 1000).toFixed(0) + 'k' },
+                            grid: { color: '#f1f5f9' }
+                        },
+                        y1: {
+                            type: 'linear',
+                            position: 'right',
+                            ticks: { callback: v => '$' + (v / 1000).toFixed(1) + 'k' },
+                            grid: { drawOnChartArea: false }
+                        }
+                    }
+                }
+            });
+
+            // 2. Rentabilidad por Subcategoría (Barras Horizontales)
+            const ctxSubcat = document.getElementById('chart-subcategory').getContext('2d');
+            charts.subcategory = new Chart(ctxSubcat, {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Beneficio Neto ($)',
+                        data: [],
+                        backgroundColor: [],
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => `Beneficio: ${formatCurrency(ctx.parsed.x)}`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { callback: v => '$' + v },
+                            grid: { color: '#f1f5f9' }
+                        },
+                        y: { grid: { display: false } }
+                    }
+                }
+            });
+
+            // 3. Distribución por Segmento (Dona)
+            const ctxSegment = document.getElementById('chart-segment').getContext('2d');
+            charts.segment = new Chart(ctxSegment, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Consumidor', 'Corporativo', 'Oficina en Casa'],
+                    datasets: [{
+                        data: [],
+                        backgroundColor: ['#1d4ed8', '#0ea5e9', '#f59e0b'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff',
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '64%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { boxWidth: 12, padding: 14, font: { size: 11, weight: '600' } }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => {
+                                    const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                                    const pct = total > 0 ? ((ctx.parsed / total) * 100).toFixed(1) : 0;
+                                    return ` ${ctx.label}: ${formatCurrency(ctx.parsed)} (${pct}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 4. Impacto de los Descuentos en el Margen
+            const ctxDiscount = document.getElementById('chart-discount').getContext('2d');
+            charts.discount = new Chart(ctxDiscount, {
+                type: 'bar',
+                data: {
+                    labels: ['0% (Sin Desc.)', '10% Desc.', '20% Desc.', '30% - 40% Desc.', '50% - 70% Desc.'],
+                    datasets: [{
+                        label: 'Margen Promedio (%)',
+                        data: [],
+                        backgroundColor: [],
+                        borderRadius: 6,
+                        barPercentage: 0.55
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => `Margen Promedio: ${ctx.parsed.y.toFixed(1)}%`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: {
+                            ticks: { callback: v => v + '%' },
+                            grid: { color: '#f1f5f9' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateCharts(data) {
+            // 1. Actualizar Mensual
+            const monthlySales = Array(12).fill(0);
+            const monthlyProfit = Array(12).fill(0);
+            data.forEach(r => {
+                monthlySales[r.month - 1] += r.sales;
+                monthlyProfit[r.month - 1] += r.profit;
+            });
+            charts.monthly.data.datasets[0].data = monthlyProfit;
+            charts.monthly.data.datasets[1].data = monthlySales;
+            charts.monthly.update();
+
+            // 2. Actualizar Subcategorías
+            const subcatMap = {};
+            data.forEach(r => {
+                subcatMap[r.subcat] = (subcatMap[r.subcat] || 0) + r.profit;
+            });
+            const sortedSubcats = Object.entries(subcatMap).sort((a, b) => b[1] - a[1]);
+            charts.subcategory.data.labels = sortedSubcats.map(s => s[0]);
+            charts.subcategory.data.datasets[0].data = sortedSubcats.map(s => s[1]);
+            charts.subcategory.data.datasets[0].backgroundColor = sortedSubcats.map(s => s[1] >= 0 ? '#10b981' : '#e11d48');
+            charts.subcategory.update();
+
+            // 3. Actualizar Segmentos
+            const segOrder = ['Consumidor', 'Corporativo', 'Oficina en Casa'];
+            const segSales = segOrder.map(seg => data.filter(r => r.segment === seg).reduce((a, b) => a + b.sales, 0));
+            charts.segment.data.datasets[0].data = segSales;
+            charts.segment.update();
+
+            // 4. Actualizar Impacto Descuento
+            const buckets = [
+                { filter: d => d === 0 },
+                { filter: d => d > 0 && d <= 0.10 },
+                { filter: d => d > 0.10 && d <= 0.20 },
+                { filter: d => d > 0.20 && d <= 0.45 },
+                { filter: d => d > 0.45 }
+            ];
+            const bucketMargins = buckets.map(b => {
+                const items = data.filter(r => b.filter(r.discount));
+                if (items.length === 0) return 0;
+                const s = items.reduce((acc, r) => acc + r.sales, 0);
+                const p = items.reduce((acc, r) => acc + r.profit, 0);
+                return s > 0 ? (p / s) * 100 : 0;
+            });
+            charts.discount.data.datasets[0].data = bucketMargins;
+            charts.discount.data.datasets[0].backgroundColor = bucketMargins.map(m => m >= 0 ? '#1d4ed8' : '#e11d48');
+            charts.discount.update();
+        }
+
+        // ---------------------------------------------------------------------
+        // 6. TABLA INTERACTIVA CON BÚSQUEDA Y ORDENAMIENTO
+        // ---------------------------------------------------------------------
+        function renderTable() {
+            const search = document.getElementById('table-search').value.toLowerCase().trim();
+            const sortBy = document.getElementById('table-sort').value;
+
+            let rows = currentFilteredData.filter(r =>
+                r.id.toLowerCase().includes(search) ||
+                r.product.toLowerCase().includes(search) ||
+                r.subcat.toLowerCase().includes(search) ||
+                r.region.toLowerCase().includes(search)
+            );
+
+            rows.sort((a, b) => {
+                if (sortBy === 'sales-desc') return b.sales - a.sales;
+                if (sortBy === 'profit-desc') return b.profit - a.profit;
+                if (sortBy === 'profit-asc') return a.profit - b.profit;
+                if (sortBy === 'discount-desc') return b.discount - a.discount;
+                return 0;
+            });
+
+            const tbody = document.getElementById('orders-table-body');
+            if (rows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-400">No se encontraron registros que coincidan con los filtros seleccionados.</td></tr>`;
+                document.getElementById('table-showing-info').textContent = '0 registros encontrados';
+                return;
+            }
+
+            tbody.innerHTML = rows.slice(0, 15).map(r => {
+                const margin = r.sales > 0 ? (r.profit / r.sales) * 100 : 0;
+                const isLoss = r.profit < 0;
+                return `
+                    <tr class="hover:bg-slate-50/90 transition-colors">
+                        <td class="py-3 px-4 font-mono text-xs font-semibold text-blue-700 whitespace-nowrap">${r.id}</td>
+                        <td class="py-3 px-4 text-xs text-slate-500 whitespace-nowrap">${r.date}</td>
+                        <td class="py-3 px-4 text-xs font-medium text-slate-700">${r.region}</td>
+                        <td class="py-3 px-4 text-xs">
+                            <span class="font-semibold text-slate-800">${r.category}</span>
+                            <span class="text-slate-400 block">${r.subcat}</span>
+                        </td>
+                        <td class="py-3 px-4 text-xs text-slate-700 max-w-xs truncate" title="${r.product}">${r.product}</td>
+                        <td class="py-3 px-4 text-right font-mono text-xs font-semibold text-slate-900">${formatCurrency(r.sales)}</td>
+                        <td class="py-3 px-4 text-center">
+                            <span class="px-2 py-0.5 rounded text-[11px] font-mono font-semibold ${r.discount > 0.2 ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-600'}">
+                                ${(r.discount * 100).toFixed(0)}%
+                            </span>
+                        </td>
+                        <td class="py-3 px-4 text-right font-mono text-xs font-bold ${isLoss ? 'text-rose-600' : 'text-emerald-600'}">
+                            ${isLoss ? '-' : '+'}${formatCurrency(Math.abs(r.profit))}
+                        </td>
+                        <td class="py-3 px-4 text-right font-mono text-xs font-semibold ${isLoss ? 'text-rose-600' : 'text-slate-700'}">
+                            ${margin.toFixed(1)}%
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('table-showing-info').textContent = `Mostrando ${Math.min(rows.length, 15)} de ${rows.length} transacciones filtradas`;
+        }
+
+        // ---------------------------------------------------------------------
+        // 7. RENDERIZADO DE MEDIDAS DAX Y COPIADO AL PORTAPAPELES
+        // ---------------------------------------------------------------------
+        function filterDax(category) {
+            document.querySelectorAll('.dax-pill').forEach(btn => {
+                btn.className = 'dax-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition';
+            });
+            event.target.className = 'dax-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white shadow-sm transition';
+            renderDaxCards(category);
+        }
+
+        function renderDaxCards(category) {
+            const container = document.getElementById('dax-cards-container');
+            const filtered = category === 'ALL' ? daxMeasures : daxMeasures.filter(m => m.category === category);
+
+            container.innerHTML = filtered.map((m, idx) => `
+                <div class="bg-white rounded-xl p-5 card-shadow border border-slate-200/80 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-0.5 text-[11px] font-semibold rounded bg-slate-100 text-slate-700">${m.category}</span>
+                                <h3 class="text-base font-bold text-slate-900">${m.name}</h3>
+                            </div>
+                            <button onclick="copyDaxCode(${idx}, '${category}')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition-colors">
+                                <i class="ph-bold ph-copy"></i>
+                                <span>Copiar DAX</span>
+                            </button>
+                        </div>
+                        <p class="text-xs text-slate-500 mb-3">${m.description}</p>
+                    </div>
+                    <pre class="bg-slate-900 text-emerald-300 p-3.5 rounded-lg font-mono text-xs overflow-x-auto border border-slate-800 leading-relaxed"><code>${escapeHtml(m.code)}</code></pre>
+                </div>
+            `).join('');
+        }
+
+        function copyDaxCode(idx, category) {
+            const filtered = category === 'ALL' ? daxMeasures : daxMeasures.filter(m => m.category === category);
+            const measure = filtered[idx];
+            if (!measure) return;
+
+            // Uso de textarea temporal + execCommand('copy') para compatibilidad garantizada en iframes
+            const tempTextArea = document.createElement('textarea');
+            tempTextArea.value = measure.code;
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+            try {
+                document.execCommand('copy');
+                showToast(`Fórmula "${measure.name}" copiada al portapapeles`);
+            } catch (err) {
+                showToast('No se pudo copiar la fórmula');
+            }
+            document.body.removeChild(tempTextArea);
+        }
+
+        function escapeHtml(text) {
+            return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+
+        // ---------------------------------------------------------------------
+        // 8. NOTIFICACIÓN TOAST
+        // ---------------------------------------------------------------------
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast-notification');
+            const msgEl = document.getElementById('toast-message');
+            msgEl.textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2800);
+        }
+    </script>
+</body>
+</html>
